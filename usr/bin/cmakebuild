@@ -890,6 +890,52 @@ def update_cmakefile() -> bool:
     return patch_project()
 
 
+def get_test_commands() -> list:
+    """Reads the TestCommands topic from build.conf.
+
+    Returns the commands in the order they are written, with comment lines
+    dropped. An empty list means nothing is configured.
+    """
+    if not os.path.exists(Config_File):
+        term.fail(f"No {Config_File} found.")
+        return []
+
+    try:
+        with open(Config_File, "r") as f:
+            config = parse_config_topics(f.read())
+    except Exception as e:
+        print_error(f"Error parsing {Config_File}: {e}")
+        return []
+
+    return [cmd for cmd in config.get("TestCommands", []) if not cmd.startswith("#")]
+
+
+def test_project() -> bool:
+    """Runs the commands listed under TestCommands in build.conf.
+
+    They run through the shell, in order and in the project directory, so an
+    entry may use shell syntax like '&&'. The first failing command stops the
+    run: a build step that fails makes the test binary after it meaningless.
+    """
+    commands = get_test_commands()
+
+    if not commands:
+        term.fail(f"No TestCommands configured in {Config_File}.")
+        term.detail("Add a 'TestCommands' topic with one command per indented line.")
+        return False
+
+    term.header("Testing")
+    for index, command in enumerate(commands, 1):
+        term.step(f"[{index}/{len(commands)}] {command}")
+        exit_code = subprocess.run(command, shell=True).returncode
+        if exit_code != 0:
+            term.fail(f"Test command failed with exit code {exit_code}: {command}")
+            return False
+
+    term.ok(f"All {len(commands)} test command(s) passed.")
+    return True
+
+
 def launch_project(args: list = None) -> bool:
     target_name = get_target_executable_name()
     if not target_name:
@@ -921,6 +967,7 @@ COMMANDS = [
     ("init",                       "Initialize project (config, cmake, vscode)"),
     ("generate_cmake",             "Generate a starting CMakeLists.txt from template"),
     ("build",                      "Attempt to build the project only"),
+    ("test",                       "Run the commands listed under TestCommands in build.conf"),
     ("launch [args...]",           "Run the executable in the build folder with optional arguments"),
     ("clean",                      "Clean build folder"),
     ("update",                     "Restore CMakeLists.txt to defaults then patch it"),
@@ -997,6 +1044,9 @@ if __name__ == "__main__":
 
     elif command == "build":
         finish(start_time, build_project())
+
+    elif command == "test":
+        finish(start_time, test_project())
 
     elif command == "launch":
         launched = launch_project(sys.argv[2:] if len(sys.argv) > 2 else None)

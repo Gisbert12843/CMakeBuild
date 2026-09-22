@@ -1,8 +1,8 @@
 Package: cmakebuild
-Version: 1.0.1
+Version: 1.0.2
 Architecture: all
 Maintainer: Kai Oestreich <dev@kai-oestreich.de>
-Description: A small Wrapper around scripts easing the building and flashing of CMake based Projects.
-             Just call CMakeBuild for the functionality overview.
+Description: A small Wrapper around cmake easing the daily use for quick prototyping
+             Just call "cmakebuild" for the functionality overview.
 Depends: python3, cmake, gdb
 

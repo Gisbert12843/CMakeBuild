@@ -404,6 +404,7 @@ class CMakePatcher:
             "ToolchainFile": self._handle_toolchain_file,
             "CppVersion": self._handle_cpp_version,
             "CVersion": self._handle_c_version,
+            "TestCommands": self._handle_test_commands,
         }
         self.known_topics = set(self._topic_handlers.keys())
 
@@ -770,6 +771,12 @@ class CMakePatcher:
         """Handle ToolchainFile topic - processed by cmakebuild, not by patcher."""
         if children:
             term.info(f"Toolchain file '{children[0]}' will be used by cmakebuild.")
+        return True
+
+    def _handle_test_commands(self, children: list[str]) -> bool:
+        """Handle TestCommands topic - run by 'cmakebuild test', not patched in."""
+        if children:
+            term.info(f"{len(children)} test command(s) will be run by 'cmakebuild test'.")
         return True
 
     def _handle_cpp_version(self, children: list[str]) -> bool:

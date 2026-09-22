@@ -56,6 +56,12 @@ GlobalDefines
     # TESTMAKRO 1
     # TESTMAKRO=2
 
+TestCommands
+    ## run in order by 'cmakebuild test', through the shell, from the project
+    ## directory; the first failing command stops the run
+    # cmake -S tests -B build/tests && cmake --build build/tests -j8
+    # ./build/tests/my_project_test
+
 CustomSets
     ## for RPI ARM
     # CMAKE_SYSTEM_NAME Generic
